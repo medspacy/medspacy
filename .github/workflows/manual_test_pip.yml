@@ -8,21 +8,6 @@ on:
         type: boolean   
         required: false
         default: false
-      python_38:
-        description: 'Test with Python 3.8'
-        type: boolean
-        default: false
-        required: false
-      python_39:
-        description: 'Test with Python 3.9'
-        type: boolean
-        default: false
-        required: false
-      python_310:
-        description: 'Test with Python 3.10'
-        type: boolean
-        default: true
-        required: false
       python_311:
         description: 'Test with Python 3.11'
         type: boolean
@@ -31,15 +16,18 @@ on:
       python_312:
         description: 'Test with Python 3.12'
         type: boolean
-        default: false
+        default: true
         required: false
       python_313:
         description: 'Test with Python 3.13'
         type: boolean
         default: false
         required: false
-
-
+      python_314:
+        description: 'Test with Python 3.14'
+        type: boolean
+        default: false
+        required: false
 
 jobs:
   setup:
@@ -50,32 +38,25 @@ jobs:
       - id: get-python-versions
         run: |
           VERSIONS=""
-          if [[ "${{ github.event.inputs.python_38 }}" == "true" ]]; then
-            VERSIONS='"3.8"'
-          fi
-          if [[ "${{ github.event.inputs.python_39 }}" == "true" ]]; then
-            if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
-            VERSIONS="${VERSIONS}\"3.9\""
-          fi
-          if [[ "${{ github.event.inputs.python_310 }}" == "true" ]]; then
-            if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
-            VERSIONS="${VERSIONS}\"3.10.x\""
-          fi
           if [[ "${{ github.event.inputs.python_311 }}" == "true" ]]; then
             if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
-            VERSIONS="${VERSIONS}\"3.11.x\""
+            VERSIONS="${VERSIONS}\"3.11\""
           fi
           if [[ "${{ github.event.inputs.python_312 }}" == "true" ]]; then
             if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
-            VERSIONS="${VERSIONS}\"3.12.x\""
+            VERSIONS="${VERSIONS}\"3.12\""
           fi
           if [[ "${{ github.event.inputs.python_313 }}" == "true" ]]; then
             if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
-            VERSIONS="${VERSIONS}\"3.13.x\""
+            VERSIONS="${VERSIONS}\"3.13\""
           fi
-          # Default to 3.10.x if nothing is selected
+          if [[ "${{ github.event.inputs.python_314 }}" == "true" ]]; then
+            if [[ -n "$VERSIONS" ]]; then VERSIONS="$VERSIONS,"; fi
+            VERSIONS="${VERSIONS}\"3.14\""
+          fi
+          # Default to 3.12 if nothing is selected
           if [[ -z "$VERSIONS" ]]; then
-            VERSIONS='"3.10.x"'
+            VERSIONS='"3.12"'
           fi
           echo "versions=[$VERSIONS]"
           echo "versions=[$VERSIONS]" >> $GITHUB_OUTPUT
@@ -86,7 +67,6 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        # python-version: [3.8]
         python-version: ${{ fromJSON(needs.setup.outputs.python-versions) }}
 
 

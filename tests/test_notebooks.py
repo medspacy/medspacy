@@ -27,10 +27,6 @@ class TestNotebooks:
             for file in files:
                 if file.endswith(".ipynb") and not file.startswith('benchmark'):
 
-                    # Skip this one since it has some large dependencies and downloads
-                    if "using-pretrained-models" in file.lower():
-                        continue
-
                     # Skip this one since it has some large dependencies and manual downloads
                     # if "12-io" in file.lower():
                     #    continue
@@ -41,10 +37,6 @@ class TestNotebooks:
 
                     # if "11b" in file.lower():
                     #    continue
-
-                    # TODO: skip pre-trained notebook until we can find a replacement for med7
-                    if "06" in file.lower():
-                        continue
 
                     # TODO: skip IO notebook until we can find a replacement for med7
                     if "12" in file.lower():

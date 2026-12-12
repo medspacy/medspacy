@@ -1,3 +1,9 @@
+# Unreleased
+
+Fixed `nlp.pipe(n_process > 1)` raising `PicklingError` after `import medspacy` when worker processes are started with spawn or forkserver (the default on Windows, macOS, and Linux from Python 3.14).
+
+If you register your own extension getters, define them as module-level functions rather than lambdas so they can be used with `n_process > 1`.
+
 # Version 1.1.2
 
 ## QuickUMLS

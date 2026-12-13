@@ -65,6 +65,8 @@ jobs:
   test:
     needs: setup
     strategy:
+      # Let every OS/Python job finish so one failure doesn't hide the others' results.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ${{ fromJSON(needs.setup.outputs.python-versions) }}

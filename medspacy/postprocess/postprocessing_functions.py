@@ -277,5 +277,5 @@ def set_hypothetical(ent, i, value=True):
 
 
 def set_family(ent, i, value=True):
-    "Set the value of ent._.is_family to value."
-    ent._.is_hypothetical = value
+    """Set the value of ent._.is_family to value."""
+    ent._.is_family = value

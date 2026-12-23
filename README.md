@@ -27,6 +27,7 @@ algorithm for detecting semantic modifiers and attributes of entities, including
 - `medspacy.io`: Utilities for converting processed texts to structured data and interacting with databases
 - `medspacy.visualization`: Utilities for visualizing concepts and relationships extracted from text
 - `SpacyQuickUMLS`: UMLS concept extraction compatible with spacy and medspacy implemented by [our fork](https://github.com/medspacy/QuickUMLS) of [QuickUMLS](https://github.com/Georgetown-IR-Lab/QuickUMLS). More detail on this component, how to use it, how to generate UMLS resources beyond the small UMLS sample can be found in [this notebook](notebooks/11a-QuickUMLS_Extraction_Defaults.ipynb).
+- `mantis_extractor`: Fast concept extraction from UMLS or your own vocabulary, implemented by [Mantis Extractor](https://github.com/BRICCSS/mantis_extractor) with a Rust backend. It is planned to replace QuickUMLS in a future release. See [Concept extraction with Mantis Extractor](#concept-extraction-with-mantis-extractor).
 
 Future work will include I/O, relations extraction, and pre-trained clinical models.
 
@@ -81,9 +82,10 @@ pip install medspacy==medspacy 0.1.0.2
 ```
 
 ### Requirements
-The following packages are required and installed when `medspacy` is installed:
+`medspacy` requires Python 3.11 or later. The following packages are required and installed when `medspacy` is installed:
 - spaCy v3
 - [pyrush](https://github.com/medspacy/PyRuSH)
+- [mantis-extractor](https://github.com/BRICCSS/mantis_extractor), which has prebuilt wheels for Windows x64, macOS on Apple silicon, and Linux x86_64 and aarch64 (glibc 2.28 or later). On other platforms, such as Intel Macs, pip builds it from source, which needs a Rust toolchain.
 
 If you download other models, you can use them by providing the model itself or model name to `medspacy.load(model_name)`:
 ```python
@@ -144,6 +146,54 @@ visualize_ent(doc)
 ![alt text](./images/simple_text_visualization.png "Example of clinical text processed by medSpaCy")
 
 For more detailed examples and explanations of each component, see the [notebooks](./notebooks) folder.
+
+## Concept extraction with Mantis Extractor
+[Mantis Extractor](https://github.com/BRICCSS/mantis_extractor) finds terms from a vocabulary, including approximate matches. This example builds an index from a two-term vocabulary, then adds the component before ConText so that its entities get attributes such as negation:
+```python
+from pathlib import Path
+
+import medspacy
+from mantis_extractor import build_index_from_mapping
+
+# A tiny vocabulary: a CSV of terms, and a mapping file that says what its columns mean
+Path("terms.csv").write_text("id,term\nC9000001,heart attack\nC9000002,high blood pressure\n")
+Path("terms.toml").write_text("""
+[[file]]
+path = "terms.csv"
+delimiter = ","
+header = true
+quoting = false
+id = "id"
+terms = [{ column = "term" }]
+""")
+build_index_from_mapping("terms.toml", "terms.mantis", lowercase=True)
+
+nlp = medspacy.load()
+nlp.add_pipe(
+    "mantis_extractor",
+    config={"sources": {"terms": {"index": "terms.mantis"}}, "result_type": "ents"},
+    before="medspacy_context",
+)
+
+doc = nlp("No evidence of heart attack. Patient has high blood pressure.")
+for ent in doc.ents:
+    print(ent.text, ent.label_, ent._.similarity, ent._.is_negated)
+```
+
+Output:
+```
+heart attack C9000001 1.0 True
+high blood pressure C9000002 1.0 False
+```
+
+To use the UMLS, build an index from your own `MRCONSO.RRF` and `MRSTY.RRF` files with `mantis_extractor.build_index`.
+
+If you are used to QuickUMLS, note that:
+- **They can't share a process.** Creating a Mantis Extractor component makes `span._.similarity` and `span._.semtypes` read-only, so QuickUMLS then raises an `AttributeError` when it finds a match, even in a separate pipeline.
+- **The default similarity threshold is 0.9**, not 0.7. Set `"threshold"` on a source to change it.
+- **Matches go to `doc.spans["medspacy_spans"]` by default.** Set `"result_type": "ents"` to write to `doc.ents`, as above.
+
+The [migration guide](https://github.com/BRICCSS/mantis_extractor/blob/main/docs/guides/migrating-from-medspacy-quickumls.md) covers the other settings and differences.
 
 # Citing medspaCy
 If you use medspaCy in your work, consider citing our paper! Presented at the AMIA Annual Symposium 2021, [preprint available on Arxiv](http://arxiv.org/abs/2106.07799).

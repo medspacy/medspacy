@@ -1,5 +1,15 @@
 # Unreleased
 
+## Mantis Extractor
+[Mantis Extractor](https://github.com/BRICCSS/mantis_extractor), a fast concept extraction component with a Rust backend, is now installed with medspaCy. Add it to a pipeline with `nlp.add_pipe("mantis_extractor", ...)`; see the README for an example. It is planned to replace QuickUMLS in a future release. For now QuickUMLS is unchanged, and `medspacy.load()` does not add Mantis Extractor.
+
+Do not use Mantis Extractor and QuickUMLS in the same Python process. Creating a Mantis Extractor component makes `span._.similarity` and `span._.semtypes` read-only, so QuickUMLS then raises an `AttributeError` when it finds a match.
+
+## Python versions
+medspaCy now requires Python 3.11 or later. Earlier versions have reached end of life.
+
+## Other
+
 Fixed `nlp.pipe(n_process > 1)` raising `PicklingError` after `import medspacy` when worker processes are started with spawn or forkserver (the default on Windows, macOS, and Linux from Python 3.14).
 
 If you register your own extension getters, define them as module-level functions rather than lambdas so they can be used with `n_process > 1`.

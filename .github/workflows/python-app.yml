@@ -15,28 +15,23 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     strategy:
+      # Let every OS/Python job finish so one failure doesn't hide the others' results.
+      fail-fast: false
       matrix:
-        # removed 3.5 since there appears to be a failure with setuptools
-        #python-version: [3.6, 3.7, 3.9] # [3.5, 3.6, 3.7, 3.9]
-        #os: [ubuntu-latest, macos-latest, windows-latest]
+        # Full supported range on Ubuntu; macOS and Windows test only the
+        # lowest and highest supported versions to keep CI time reasonable.
+        # The full OS x Python grid runs in manual_test_multiversion.yml.
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
         include:
-          - name: "Ubuntu Python 3.9"
-            os: ubuntu-latest
-            python-version: 3.9
-            addons:
-              apt:
-                update: true
-                packages:
-                  # These are the required system level updates for Ubuntu and spacy:
-                  # https://spacy.io/usage#source-ubuntu
-                  - build-essential
-                  - python-dev
-          - name: "MacOS Python 3.9"
-            os: macos-latest
-            python-version: 3.9
-          - name: "Windows Python 3.9"
-            os: windows-latest
-            python-version: 3.9
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.14"
+          - os: windows-latest
+            python-version: "3.11"
+          - os: windows-latest
+            python-version: "3.14"
 
     steps:
     - uses: actions/checkout@v4

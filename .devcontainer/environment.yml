@@ -2,13 +2,14 @@ name: base
 channels:
   - defaults
 dependencies:
-  - python=3.10
+  - python=3.11
   - pip:
     - ipykernel
     - spacy<3.8
     - pytest 
     - PyRuSH
     - medspacy_quickumls
+    - mantis-extractor>=0.1.0,<0.2
     - pysbd
     - jsonschema
     - jupyterlab

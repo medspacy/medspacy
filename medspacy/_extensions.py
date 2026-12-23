@@ -241,6 +241,63 @@ def get_data(doc, dtype=None, attrs=None, as_rows=False):
         )
 
 
+# Extension getters are module-level functions, not lambdas, so that spaCy can pickle them
+# when nlp.pipe(n_process > 1) starts its worker processes with spawn or forkserver.
+def _span_section(span):
+    """Get `span._.section` from the span's first token."""
+    return span[0]._.section
+
+
+def _span_section_span(span):
+    """Get `span._.section_span` from the span's first token."""
+    return span[0]._.section_span
+
+
+def _span_section_category(span):
+    """Get `span._.section_category` from the span's first token."""
+    return span[0]._.section_category
+
+
+def _span_section_title(span):
+    """Get `span._.section_title` from the span's first token."""
+    return span[0]._.section_title
+
+
+def _span_section_body(span):
+    """Get `span._.section_body` from the span's first token."""
+    return span[0]._.section_body
+
+
+def _span_section_parent(span):
+    """Get `span._.section_parent` from the span's first token."""
+    return span[0]._.section_parent
+
+
+def _span_section_rule(span):
+    """Get `span._.section_rule` from the span's first token."""
+    return span[0]._.section_rule
+
+
+def _doc_ent_data(doc):
+    """Get `doc._.ent_data`."""
+    return get_data(doc, "ents")
+
+
+def _doc_section_data(doc):
+    """Get `doc._.section_data`."""
+    return get_data(doc, "section")
+
+
+def _doc_doc_data(doc):
+    """Get `doc._.doc_data`."""
+    return get_data(doc, "doc")
+
+
+def _doc_context_data(doc):
+    """Get `doc._.context_data`."""
+    return get_data(doc, "context")
+
+
 def data_to_rows(data):
     """Unzip column-wise data from doc._.data into rows"""
     col_data = [data[key] for key in data.keys()]
@@ -285,13 +342,13 @@ _span_extensions = {
     "window": {"method": get_window_span},
     "context_attributes": {"getter": get_context_attributes},
     "any_context_attributes": {"getter": any_context_attribute},
-    "section": {"getter": lambda x: x[0]._.section},
-    "section_span": {"getter": lambda x: x[0]._.section_span},
-    "section_category": {"getter": lambda x: x[0]._.section_category},
-    "section_title": {"getter": lambda x: x[0]._.section_title},
-    "section_body": {"getter": lambda x: x[0]._.section_body},
-    "section_parent": {"getter": lambda x: x[0]._.section_parent},
-    "section_rule": {"getter": lambda x: x[0]._.section_rule},
+    "section": {"getter": _span_section},
+    "section_span": {"getter": _span_section_span},
+    "section_category": {"getter": _span_section_category},
+    "section_title": {"getter": _span_section_title},
+    "section_body": {"getter": _span_section_body},
+    "section_parent": {"getter": _span_section_parent},
+    "section_rule": {"getter": _span_section_rule},
     "contains": {"method": span_contains},
     "target_rule": {"default": None},
     "literal": {"getter": get_span_literal},
@@ -307,9 +364,9 @@ _doc_extensions = {
     "section_bodies": {"getter": get_section_body_spans},
     "get_data": {"method": get_data},
     "data": {"default": None},
-    "ent_data": {"getter": lambda doc: get_data(doc, "ents")},
-    "section_data": {"getter": lambda doc: get_data(doc, "section")},
-    "doc_data": {"getter": lambda doc: get_data(doc, "doc")},
-    "context_data": {"getter": lambda doc: get_data(doc, "context")},
+    "ent_data": {"getter": _doc_ent_data},
+    "section_data": {"getter": _doc_section_data},
+    "doc_data": {"getter": _doc_doc_data},
+    "context_data": {"getter": _doc_context_data},
     "to_dataframe": {"method": to_dataframe},
 }

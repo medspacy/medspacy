@@ -37,6 +37,17 @@ def test_group_output_is_default(terms_index):
     }
 
 
+def test_context_modifies_span_group(terms_index):
+    # ConText reads doc.ents unless told to read the span group.
+    nlp = load_pipeline(terms_index)
+    nlp.get_pipe("medspacy_context").input_span_type = "group"
+    doc = nlp(TEXT)
+    assert {(s.text, s._.is_negated) for s in doc.spans["medspacy_spans"]} == {
+        ("heart attack", True),
+        ("high blood pressure", False),
+    }
+
+
 def test_keeps_target_matcher_entities(terms_index):
     nlp = load_pipeline(terms_index, result_type="ents")
     nlp.get_pipe("medspacy_target_matcher").add(TargetRule("aspirin", "MEDICATION"))

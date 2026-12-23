@@ -4,5 +4,5 @@ PyRuSH>=1.0.8
 pysbd==0.3.4
 jsonschema
 medspacy_quickumls==3.2
-mantis-extractor>=0.1.0
+mantis-extractor>=0.1.0,<0.2
 loguru

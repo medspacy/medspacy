@@ -192,6 +192,7 @@ If you are used to QuickUMLS, note that:
 - **They can't share a process.** Creating a Mantis Extractor component makes `span._.similarity` and `span._.semtypes` read-only, so QuickUMLS then raises an `AttributeError` when it finds a match, even in a separate pipeline.
 - **The default similarity threshold is 0.9**, not 0.7. Set `"threshold"` on a source to change it.
 - **Matches go to `doc.spans["medspacy_spans"]` by default.** Set `"result_type": "ents"` to write to `doc.ents`, as above.
+- **ConText ignores span groups by default.** It only reads `doc.ents`, so matches in a span group are never marked as negated, with no warning. To use ConText with span groups, set `nlp.get_pipe("medspacy_context").input_span_type = "group"`. ConText then reads the group instead of `doc.ents`.
 
 The [migration guide](https://github.com/BRICCSS/mantis_extractor/blob/main/docs/guides/migrating-from-medspacy-quickumls.md) covers the other settings and differences.
 

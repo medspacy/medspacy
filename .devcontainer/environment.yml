@@ -9,7 +9,7 @@ dependencies:
     - pytest 
     - PyRuSH
     - medspacy_quickumls
-    - mantis-extractor
+    - mantis-extractor>=0.1.0,<0.2
     - pysbd
     - jsonschema
     - jupyterlab

@@ -88,6 +88,25 @@ class TestItemData:
             "no evidence of", "NEGATED_EXISTENCE", "FORWARD", terminated_by=None
         )
         assert item.terminated_by == set()
+        assert "terminated_by" not in item.to_dict()
+
+    def test_terminated_by_from_dict(self):
+        rule = ConTextRule.from_dict(
+            {
+                "literal": "no",
+                "category": "NEGATED_EXISTENCE",
+                "terminated_by": ["contrast", "boundary", "contrast"],
+            }
+        )
+        assert rule.terminated_by == {"BOUNDARY", "CONTRAST"}
+        assert rule.to_dict()["terminated_by"] == ["BOUNDARY", "CONTRAST"]
+
+    def test_terminated_by_json_round_trip(self, tmp_path):
+        path = str(tmp_path / "context_rules.json")
+        rule = ConTextRule("no", "NEGATED_EXISTENCE", terminated_by={"CONTRAST"})
+        ConTextRule.to_json([rule], path)
+        (restored,) = ConTextRule.from_json(path)
+        assert restored.terminated_by == rule.terminated_by
 
     def test_custom_terminate(self):
         item = ConTextRule(

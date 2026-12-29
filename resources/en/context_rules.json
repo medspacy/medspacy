@@ -254,8 +254,11 @@
       "pattern": [
         {
           "LOWER": {
-            "IN": ["risks of", "risk of"]
+            "IN": ["risk", "risks"]
           }
+        },
+        {
+          "LOWER": "of"
         }
       ],
       "direction": "FORWARD"

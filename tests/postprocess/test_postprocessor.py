@@ -137,3 +137,36 @@ class TestPostprocessor:
 
         assert len(doc.spans["medspacy_spans"]) == 0
 
+
+    @pytest.mark.parametrize(
+        "action,attr",
+        [
+            (postprocessing_functions.set_negated, "is_negated"),
+            (postprocessing_functions.set_uncertain, "is_uncertain"),
+            (postprocessing_functions.set_historical, "is_historical"),
+            (postprocessing_functions.set_hypothetical, "is_hypothetical"),
+            (postprocessing_functions.set_family, "is_family"),
+        ],
+    )
+    def test_set_context_attribute_actions(self, action, attr):
+        """Test that each set_* action sets only its own ConText attribute."""
+        doc = nlp("Mother has a history of diabetes.")
+        doc.ents = (Span(doc, 5, 6, "CONDITION"),)
+        ent = doc.ents[0]
+        context_attrs = [
+            "is_negated",
+            "is_uncertain",
+            "is_historical",
+            "is_hypothetical",
+            "is_family",
+        ]
+        for other in context_attrs:
+            assert getattr(ent._, other) is False
+
+        action(ent, 0)
+
+        for other in context_attrs:
+            assert getattr(ent._, other) is (other == attr)
+
+        action(ent, 0, value=False)
+        assert getattr(ent._, attr) is False

@@ -38,6 +38,7 @@ class ConTextRule(BaseRule):
         "excluded_types",
         "max_targets",
         "max_scope",
+        "terminated_by",
     }
 
     def __init__(
@@ -215,7 +216,10 @@ class ConTextRule(BaseRule):
         rule_dict = {}
         for key in self._ALLOWED_KEYS:
             value = self.__dict__.get(key)
-            if isinstance(value, set):
+            if key == "terminated_by":
+                # Omit the default empty set to keep existing JSON compatible.
+                value = sorted(value) if value else None
+            elif isinstance(value, set):
                 value = list(value)
             if value is not None:
                 rule_dict[key] = value

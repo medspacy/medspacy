@@ -25,6 +25,28 @@ class TestConText:
         context = ConText(nlp)
         assert context.rules
 
+    @pytest.mark.parametrize(
+        "text, expected",
+        [
+            ("They discussed the risk of nausea.", True),
+            ("They discussed the risks of nausea.", True),
+            ("RISK OF NAUSEA.", True),
+            ("They reviewed the risk and noted nausea.", False),
+            ("Nausea was recorded before the risks of fatigue.", False),
+            ("They discussed the risk of fatigue. Nausea continued.", False),
+        ],
+    )
+    def test_default_risk_of(self, text, expected):
+        doc = nlp(text)
+        doc.ents = [
+            Span(doc, token.i, token.i + 1, label="CONDITION")
+            for token in doc
+            if token.lower_ == "nausea"
+        ]
+        ConText(nlp)(doc)
+        (finding,) = doc.ents
+        assert finding._.is_hypothetical is expected
+
     def test_empty_patterns(self):
         """Test that no rules are loaded"""
         context = ConText(nlp, rules=None)

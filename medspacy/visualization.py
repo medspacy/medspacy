@@ -335,4 +335,6 @@ class MedspaCyVisualizerWidget:
     def set_docs(self, docs):
         "Replace the list of docs to be visualized."
         self.docs = docs
-        self._visualize_doc(self.docs[0])
+        self.slider.max = len(docs) - 1
+        self.slider.value = 0
+        self._visualize_doc()
